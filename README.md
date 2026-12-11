@@ -287,6 +287,9 @@ This plugin was developed with the support of:
 
 **Glaux Publicaciones Académicas** designed and built the plugin.
 
+**Kevin Amilcar Hernández Gutierrez**  independent developer.
+[![ORCID](https://img.shields.io/badge/ORCID-0009--0005--6780--1106-A6CE39?style=for-the-badge&logo=orcid&logoColor=white)](https://orcid.org/0009-0005-6780-1106)
+
 &nbsp;
 
 ## License
