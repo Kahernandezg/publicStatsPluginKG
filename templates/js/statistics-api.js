@@ -14,6 +14,7 @@
   const API = {
     baseUrl:
       window.location.origin + window.location.pathname.replace("/total", ""),
+    openAlexApiBase: window.location.origin + "/api/openalex",
 
     // Token bumped by callers to invalidate in-flight fetches; fetchData
     // throws STALE_REQUEST if the token changes mid-request.
@@ -332,6 +333,89 @@
       return data;
     },
 
+    async getBibliometricNotebook(identifier = null, refresh = false) {
+      const target = (
+        identifier ||
+        window.openAlexSourceId ||
+        window.defaultJournalIssn ||
+        ""
+      ).trim();
+      const cacheKey = `nb_${target || "default"}`;
+      if (
+        !refresh &&
+        statsData.bibliometricNotebook &&
+        statsData.bibliometricNotebook._cacheKey === cacheKey
+      ) {
+        return statsData.bibliometricNotebook;
+      }
+      const params = {};
+      if (target) params.identifier = target;
+      if (refresh) params.refresh = "1";
+      const data = await this.fetchData("bibliometricNotebook", params);
+      data._cacheKey = cacheKey;
+      statsData.bibliometricNotebook = data;
+      return data;
+    },
+
+    async searchOpenAlexSources(query) {
+      const url = new URL(`${this.openAlexApiBase}/search-sources`);
+      if (query) url.searchParams.set("q", query);
+      const response = await fetch(url.toString());
+      if (!response.ok) throw new Error("Failed to search OpenAlex sources");
+      return response.json();
+    },
+
+    async setActiveJournal(identifier, refresh = false) {
+      this.invalidateInflight();
+      const response = await fetch(`${this.openAlexApiBase}/active-journal`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ identifier, refresh: Boolean(refresh) }),
+      });
+      const payload = await response.json();
+      if (!response.ok || !payload.ok) {
+        throw new Error(payload.message || "Could not connect journal");
+      }
+
+      this.clearAllJournalCaches();
+
+      if (payload.activeJournal) {
+        window.openAlexSourceId = payload.activeJournal.openAlexSourceId || "";
+        window.defaultJournalIssn =
+          payload.activeJournal.journalIssn || window.defaultJournalIssn;
+        window.journalName = payload.activeJournal.journalName || "";
+      }
+
+      if (payload.report) {
+        const keyTarget =
+          (payload.activeJournal &&
+            (payload.activeJournal.openAlexSourceId ||
+              payload.activeJournal.journalIssn)) ||
+          identifier ||
+          "default";
+        payload.report._cacheKey = `nb_${keyTarget}`;
+        statsData.bibliometricNotebook = payload.report;
+      }
+
+      return payload;
+    },
+
+    clearAllJournalCaches() {
+      statsData.topCitedArticles = null;
+      statsData.citationEvolution = null;
+      statsData.openAccessStats = null;
+      statsData.thematicProfile = null;
+      statsData.citationsByCountry = null;
+      statsData.citingJournals = null;
+      statsData.authorsByCountry = null;
+      statsData.authorsByInstitution = null;
+      statsData.authorsList = null;
+      statsData.authorStats = null;
+      statsData.languageStats = null;
+      statsData.languageTrends = null;
+      statsData.bibliometricNotebook = null;
+    },
+
     clearAuthorCache() {
       statsData.authorStats = null;
     },
@@ -458,6 +542,19 @@
       this.exportCsv("exportThematicProfile");
     },
 
+    exportBibliometricNotebook() {
+      const inputEl = document.getElementById("globalJournalInput");
+      const identifier =
+        (inputEl && inputEl.value.trim()) ||
+        window.openAlexSourceId ||
+        window.defaultJournalIssn ||
+        "";
+      this.exportCsv(
+        "exportBibliometricNotebook",
+        identifier ? { identifier } : {},
+      );
+    },
+
     exportFullReport(year = null) {
       this.exportCsv("exportFullReport", year ? { year } : {});
     },
@@ -551,6 +648,7 @@
         "citation-evolution": { type: "CitationEvolution" },
         "open-access-stats": { type: "OpenAccessStats" },
         "thematic-profile": { type: "ThematicProfile" },
+        "bibliometric-notebook": { type: "BibliometricNotebook" },
         "citations-map": { type: "CitationsByCountry" },
         "citing-journals": { type: "CitingJournals" },
         "first-decision-stats": {

@@ -236,6 +236,9 @@
               AuthorStats.renderAll();
             }
           },
+          "bibliometric-notebook": async () => {
+            await Impact.renderBibliometricNotebook();
+          },
           "top-cited": async () => {
             await Impact.renderTopCited();
           },
@@ -485,6 +488,173 @@
     Impact.renderThematicChart((response && response.topics) || []);
   };
 
+  window.loadBibliometricNotebook = async function (identifier, refresh) {
+    const input = document.getElementById("globalJournalInput");
+    const target =
+      typeof identifier === "string" && identifier.trim()
+        ? identifier.trim()
+        : input
+          ? input.value.trim()
+          : window.openAlexSourceId || window.defaultJournalIssn || "";
+    await window.applyGlobalJournal(target, Boolean(refresh));
+  };
+
+  window.applyGlobalJournal = async function (identifier, refresh = false) {
+    const target = (
+      identifier ||
+      document.getElementById("globalJournalInput")?.value ||
+      window.openAlexSourceId ||
+      window.defaultJournalIssn ||
+      ""
+    ).trim();
+    if (!target) return;
+
+    const dropdown = document.getElementById("journalSearchDropdown");
+    if (dropdown) dropdown.style.display = "none";
+
+    const connectBtn = document.getElementById("globalJournalConnectBtn");
+    if (connectBtn) connectBtn.disabled = true;
+
+    Utils.showLoadingIndicator();
+    try {
+      const payload = await API.setActiveJournal(target, Boolean(refresh));
+      if (payload && payload.report) {
+        Impact.updateGlobalJournalHeader(payload.report);
+      }
+
+      // Reset author dropdown so it reloads for the newly connected journal
+      const authorSel = document.getElementById("authorSelector");
+      if (authorSel) {
+        authorSel.innerHTML = `<option value="">${i18n.selectAuthorPlaceholder || "Select an author..."}</option>`;
+        selectedAuthor = null;
+      }
+
+      const current = document.querySelector(
+        '.content-section[style*="display: block"]',
+      );
+      if (current) {
+        await Navigation.initializeSectionContent(current.id);
+      }
+    } catch (error) {
+      if (error && error.code === "STALE_REQUEST") return;
+      console.error("Error switching active journal:", error);
+      const metaEl = document.getElementById("globalJournalMeta");
+      if (metaEl) {
+        const { escapeHtml } = window.PublicStatsHelpers;
+        metaEl.innerHTML = `<span style="color:#b91c1c;">${escapeHtml(error?.message || i18n.errorLoading || "Error connecting journal")}</span>`;
+      }
+    } finally {
+      if (connectBtn) connectBtn.disabled = false;
+      Utils.hideLoadingIndicator();
+    }
+  };
+
+  function initGlobalJournalConfigurator() {
+    const { escapeHtml } = window.PublicStatsHelpers;
+    const input = document.getElementById("globalJournalInput");
+    const dropdown = document.getElementById("journalSearchDropdown");
+    const preset = document.getElementById("globalJournalPreset");
+    const connectBtn = document.getElementById("globalJournalConnectBtn");
+    const refreshBtn = document.getElementById("globalJournalRefreshBtn");
+
+    if (preset) {
+      preset.addEventListener("change", () => {
+        if (preset.value) {
+          if (input) input.value = preset.value;
+          window.applyGlobalJournal(preset.value, false);
+        }
+      });
+    }
+
+    if (connectBtn && input) {
+      connectBtn.addEventListener("click", () => {
+        window.applyGlobalJournal(input.value, false);
+      });
+    }
+
+    if (refreshBtn) {
+      refreshBtn.addEventListener("click", () => {
+        const val =
+          (input && input.value.trim()) ||
+          window.openAlexSourceId ||
+          window.defaultJournalIssn ||
+          "";
+        window.applyGlobalJournal(val, true);
+      });
+    }
+
+    if (input && dropdown) {
+      let searchTimer = null;
+
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          dropdown.style.display = "none";
+          window.applyGlobalJournal(input.value, false);
+        } else if (e.key === "Escape") {
+          dropdown.style.display = "none";
+        }
+      });
+
+      input.addEventListener("input", () => {
+        const q = input.value.trim();
+        clearTimeout(searchTimer);
+
+        // Skip autocomplete lookup for exact IDs / ISSNs, let user search freely for journal names
+        if (!q || q.length < 3 || /^S\d+$/i.test(q) || /^\d{4}-?\d{3}[\dxX]$/.test(q)) {
+          dropdown.style.display = "none";
+          return;
+        }
+
+        searchTimer = setTimeout(async () => {
+          try {
+            const data = await API.searchOpenAlexSources(q);
+            const results = (data && data.results) || [];
+            if (results.length === 0) {
+              dropdown.style.display = "none";
+              return;
+            }
+            dropdown.innerHTML = results
+              .map(
+                (src) => `
+                  <button type="button" class="ps-journal-option" data-id="${escapeHtml(src.id)}">
+                    <div class="ps-journal-option-title">${escapeHtml(src.displayName)}</div>
+                    <div class="ps-journal-option-meta">
+                      ${escapeHtml(src.id)}
+                      ${src.issnL ? ` &middot; ISSN ${escapeHtml(src.issnL)}` : ""}
+                      ${src.worksCount ? ` &middot; ${Number(src.worksCount).toLocaleString()} works` : ""}
+                    </div>
+                  </button>
+                `,
+              )
+              .join("");
+
+            dropdown.querySelectorAll(".ps-journal-option").forEach((btn) => {
+              btn.addEventListener("click", () => {
+                const chosenId = btn.dataset.id;
+                if (chosenId) {
+                  input.value = chosenId;
+                  window.applyGlobalJournal(chosenId, false);
+                }
+              });
+            });
+
+            dropdown.style.display = "block";
+          } catch (err) {
+            console.warn("Source autocomplete failed:", err);
+            dropdown.style.display = "none";
+          }
+        }, 260);
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest(".ps-journal-search-wrap")) {
+          dropdown.style.display = "none";
+        }
+      });
+    }
+  }
+
   window.addEventListener("popstate", function (event) {
     if (event.state && event.state.year !== undefined) {
       const yearSelector = document.getElementById("yearSelector");
@@ -496,6 +666,8 @@
   });
 
   document.addEventListener("DOMContentLoaded", function () {
+    initGlobalJournalConfigurator();
+
     document.querySelectorAll(".sidebar-section").forEach((section) => {
       const content = section.querySelector(".section-content");
       const toggle = section.querySelector(".section-toggle");
@@ -541,10 +713,29 @@
       typeof window.defaultSection === "string" && window.defaultSection
         ? window.defaultSection
         : "monthly-trends";
+    const startLink = document.querySelector(`.menu-link[data-section="${start}"]`);
+    if (startLink) {
+      const groupContent = startLink.closest(".section-content");
+      if (groupContent && groupContent.classList.contains("section-collapsed")) {
+        groupContent.classList.remove("section-collapsed");
+        const toggle = groupContent.closest(".sidebar-section")?.querySelector(".section-toggle");
+        if (toggle) toggle.style.transform = "rotate(0deg)";
+      }
+    }
     Navigation.showSection(start);
+
+    // Hydrate top bar metadata silently when initial section isn't bibliometric-notebook
+    if (start !== "bibliometric-notebook") {
+      API.getBibliometricNotebook()
+        .then((report) => {
+          if (report) Impact.updateGlobalJournalHeader(report);
+        })
+        .catch(() => {});
+    }
 
     setTimeout(() => {
       Export.initializeExportButtons();
     }, 500);
   });
 })();
+

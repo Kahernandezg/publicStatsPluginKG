@@ -958,3 +958,175 @@ msgstr "No reviewers found for the selected period."
 
 msgid "plugins.generic.publicStats.noArticlesData"
 msgstr "No article data available"
+
+# ============================================================
+# BIBLIOMETRIC NOTEBOOK (OPENALEX) & OJS INTEGRATION
+# ============================================================
+msgid "plugins.generic.publicStats.bibliometricNotebook"
+msgstr "Bibliometric Notebook (OpenAlex)"
+
+msgid "plugins.generic.publicStats.bibliometricNotebookDesc"
+msgstr "19 OpenAlex bibliometric indicators aligned with the Notebook Coding architecture and OJS"
+
+msgid "plugins.generic.publicStats.notebook.issnPlaceholder"
+msgstr "ISSN (e.g. 1386-6710)"
+
+msgid "plugins.generic.publicStats.notebook.analyze"
+msgstr "Query OpenAlex"
+
+msgid "plugins.generic.publicStats.notebook.sourceLive"
+msgstr "Live OpenAlex API"
+
+msgid "plugins.generic.publicStats.notebook.sourceFallback"
+msgstr "Cached OJS Dataset"
+
+msgid "plugins.generic.publicStats.notebook.worksIndexed"
+msgstr "Indexed works"
+
+msgid "plugins.generic.publicStats.notebook.totalCitations"
+msgstr "Total citations"
+
+msgid "plugins.generic.publicStats.notebook.citationsPerWork"
+msgstr "Citations / work"
+
+msgid "plugins.generic.publicStats.notebook.hIndex"
+msgstr "h-index"
+
+msgid "plugins.generic.publicStats.notebook.i10Index"
+msgstr "i10-index"
+
+msgid "plugins.generic.publicStats.notebook.twoYearImpact"
+msgstr "2-yr mean citedness"
+
+msgid "plugins.generic.publicStats.notebook.doiCoverage"
+msgstr "DOI coverage"
+
+msgid "plugins.generic.publicStats.notebook.orcidCoverage"
+msgstr "ORCID coverage"
+
+msgid "plugins.generic.publicStats.notebook.oaCoverage"
+msgstr "Open Access rate"
+
+msgid "plugins.generic.publicStats.notebook.sdgCoverage"
+msgstr "UN SDGs coverage"
+
+msgid "plugins.generic.publicStats.notebook.selfCitationRate"
+msgstr "Self-citation rate"
+
+msgid "plugins.generic.publicStats.notebook.externalCitations"
+msgstr "External citations"
+
+msgid "plugins.generic.publicStats.notebook.selfCitations"
+msgstr "Journal self-citations"
+
+msgid "plugins.generic.publicStats.notebook.annualOutputCitations"
+msgstr "Annual output & citations"
+
+msgid "plugins.generic.publicStats.notebook.lotkaTitle"
+msgstr "Author productivity (Lotka's Law)"
+
+msgid "plugins.generic.publicStats.notebook.sdgTitle"
+msgstr "UN Sustainable Development Goals (SDGs)"
+
+msgid "plugins.generic.publicStats.notebook.selfCitationTitle"
+msgstr "Journal self-citation ratio"
+
+msgid "plugins.generic.publicStats.notebook.coverageTitle"
+msgstr "Metadata & Open Science completeness"
+
+msgid "plugins.generic.publicStats.notebook.topCitedSample"
+msgstr "Top cited works (OpenAlex sample)"
+
+msgid "plugins.generic.publicStats.notebook.observedAuthors"
+msgstr "Observed authors"
+
+msgid "plugins.generic.publicStats.notebook.lotkaTheoretical"
+msgstr "Lotka's Law (1/n²)"
+
+msgid "plugins.generic.publicStats.notebook.worksPublished"
+msgstr "Works published"
+
+msgid "plugins.generic.publicStats.settings.journalIssn"
+msgstr "Journal ISSN (OpenAlex)"
+
+msgid "plugins.generic.publicStats.settings.journalIssnDescription"
+msgstr "ISSN used to query OpenAlex source metrics and live bibliometric indicators (for example 1386-6710)."
+
+msgid "plugins.generic.publicStats.settings.openAlexApiKeyStatus"
+msgstr "OpenAlex API Key status"
+
+msgid "plugins.generic.publicStats.settings.openAlexApiKeyConfigured"
+msgstr "Configured on server environment (OPENALEX_API_KEY)"
+
+msgid "plugins.generic.publicStats.settings.openAlexApiKeyMissing"
+msgstr "Not set on server (using polite pool / fallback)"
+
+msgid "plugins.generic.publicStats.settings.ojsEmbedTitle"
+msgstr "OJS iframe embed & plugin compatibility"
+
+msgid "plugins.generic.publicStats.settings.ojsEmbedDescription"
+msgstr "Embed this OpenAlex dashboard inside an OJS static page or custom block while preserving standard /publicStats/* endpoints."
+
+msgid "plugins.generic.publicStats.settings.openAlexSourceId"
+msgstr "OpenAlex Source ID"
+
+msgid "plugins.generic.publicStats.settings.openAlexSourceIdDescription"
+msgstr "Optional OpenAlex source identifier (for example S2764681832). When provided, it takes priority over ISSN across all charts."
+
+msgid "plugins.generic.publicStats.journalBar.title"
+msgstr "Active OpenAlex Journal"
+
+msgid "plugins.generic.publicStats.journalBar.placeholder"
+msgstr "OpenAlex ID (S...), ISSN (1386-6710), or search journal"
+
+msgid "plugins.generic.publicStats.journalBar.connect"
+msgstr "Connect"
+
+msgid "plugins.generic.publicStats.journalBar.connected"
+msgstr "Synced"
+
+msgid "plugins.generic.publicStats.journalBar.presets"
+msgstr "Quick presets"
+
+msgid "plugins.generic.publicStats.notebook.topicsTitle"
+msgstr "Top research topics"
+
+msgid "plugins.generic.publicStats.notebook.globalReach"
+msgstr "Global citing reach"
+
+msgid "plugins.generic.publicStats.notebook.sources"
+msgstr "sources"
+
+msgid "plugins.generic.publicStats.notebook.countries"
+msgstr "countries"
+
+msgid "plugins.generic.publicStats.notebook.singlePaperAuthors"
+msgstr "1-paper authors (Lotka)"
+
+msgid "plugins.generic.publicStats.notebook.uniqueAuthors"
+msgstr "Unique authors sampled"
+
+msgid "plugins.generic.publicStats.notebook.activeYears"
+msgstr "Active publication years"
+
+msgid "plugins.generic.publicStats.notebook.primaryTopic"
+msgstr "Primary topic"
+
+msgid "plugins.generic.publicStats.notebook.oaTitle"
+msgstr "Open Access route distribution"
+
+msgid "plugins.generic.publicStats.notebook.authorsTitle"
+msgstr "Most productive authors (sampled works)"
+
+msgid "plugins.generic.publicStats.notebook.countriesTitle"
+msgstr "Author affiliations by country"
+
+msgid "plugins.generic.publicStats.notebook.institutionsTitle"
+msgstr "Top author institutions"
+
+msgid "plugins.generic.publicStats.notebook.citingCountriesTitle"
+msgstr "Citing countries distribution"
+
+msgid "plugins.generic.publicStats.notebook.citingJournalsTitle"
+msgstr "Top citing journals & sources"
+

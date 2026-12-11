@@ -960,3 +960,175 @@ msgstr "No hi ha revisors per al període seleccionat."
 
 msgid "plugins.generic.publicStats.noArticlesData"
 msgstr "No hi ha dades d'articles"
+
+# ============================================================
+# BIBLIOMETRIC NOTEBOOK (OPENALEX) & OJS INTEGRATION
+# ============================================================
+msgid "plugins.generic.publicStats.bibliometricNotebook"
+msgstr "Quadern Bibliomètric (OpenAlex)"
+
+msgid "plugins.generic.publicStats.bibliometricNotebookDesc"
+msgstr "19 indicadors bibliomètrics d'OpenAlex alineats amb l'arquitectura Notebook Coding i OJS"
+
+msgid "plugins.generic.publicStats.notebook.issnPlaceholder"
+msgstr "ISSN (p. ex. 1386-6710)"
+
+msgid "plugins.generic.publicStats.notebook.analyze"
+msgstr "Consulta OpenAlex"
+
+msgid "plugins.generic.publicStats.notebook.sourceLive"
+msgstr "API OpenAlex en directe"
+
+msgid "plugins.generic.publicStats.notebook.sourceFallback"
+msgstr "Dades locals OJS"
+
+msgid "plugins.generic.publicStats.notebook.worksIndexed"
+msgstr "Treballs indexats"
+
+msgid "plugins.generic.publicStats.notebook.totalCitations"
+msgstr "Cites totals"
+
+msgid "plugins.generic.publicStats.notebook.citationsPerWork"
+msgstr "Cites / treball"
+
+msgid "plugins.generic.publicStats.notebook.hIndex"
+msgstr "Índex h"
+
+msgid "plugins.generic.publicStats.notebook.i10Index"
+msgstr "Índex i10"
+
+msgid "plugins.generic.publicStats.notebook.twoYearImpact"
+msgstr "Impacte mitjà 2 anys"
+
+msgid "plugins.generic.publicStats.notebook.doiCoverage"
+msgstr "Cobertura DOI"
+
+msgid "plugins.generic.publicStats.notebook.orcidCoverage"
+msgstr "Cobertura ORCID"
+
+msgid "plugins.generic.publicStats.notebook.oaCoverage"
+msgstr "Accés Obert"
+
+msgid "plugins.generic.publicStats.notebook.sdgCoverage"
+msgstr "Cobertura ODS (ONU)"
+
+msgid "plugins.generic.publicStats.notebook.selfCitationRate"
+msgstr "Taxa d'autocita"
+
+msgid "plugins.generic.publicStats.notebook.externalCitations"
+msgstr "Cites externes"
+
+msgid "plugins.generic.publicStats.notebook.selfCitations"
+msgstr "Autocites de revista"
+
+msgid "plugins.generic.publicStats.notebook.annualOutputCitations"
+msgstr "Producció i cites anuals"
+
+msgid "plugins.generic.publicStats.notebook.lotkaTitle"
+msgstr "Productivitat autoral (Llei de Lotka)"
+
+msgid "plugins.generic.publicStats.notebook.sdgTitle"
+msgstr "Objectius de Desenvolupament Sostenible (ODS)"
+
+msgid "plugins.generic.publicStats.notebook.selfCitationTitle"
+msgstr "Proporció d'autocites de la revista"
+
+msgid "plugins.generic.publicStats.notebook.coverageTitle"
+msgstr "Completesa de metadades i ciència oberta"
+
+msgid "plugins.generic.publicStats.notebook.topCitedSample"
+msgstr "Treballs més citats (mostra OpenAlex)"
+
+msgid "plugins.generic.publicStats.notebook.observedAuthors"
+msgstr "Autors observats"
+
+msgid "plugins.generic.publicStats.notebook.lotkaTheoretical"
+msgstr "Llei de Lotka (1/n²)"
+
+msgid "plugins.generic.publicStats.notebook.worksPublished"
+msgstr "Treballs publicats"
+
+msgid "plugins.generic.publicStats.settings.journalIssn"
+msgstr "ISSN de la revista (OpenAlex)"
+
+msgid "plugins.generic.publicStats.settings.journalIssnDescription"
+msgstr "ISSN utilitzat per consultar mètriques de font i indicadors en directe des d'OpenAlex (per exemple, 1386-6710)."
+
+msgid "plugins.generic.publicStats.settings.openAlexApiKeyStatus"
+msgstr "Estat de l'API Key d'OpenAlex"
+
+msgid "plugins.generic.publicStats.settings.openAlexApiKeyConfigured"
+msgstr "Configurada a l'entorn del servidor (OPENALEX_API_KEY)"
+
+msgid "plugins.generic.publicStats.settings.openAlexApiKeyMissing"
+msgstr "No configurada al servidor (mode polite pool / reserva)"
+
+msgid "plugins.generic.publicStats.settings.ojsEmbedTitle"
+msgstr "Incrustació iframe a OJS i compatibilitat"
+
+msgid "plugins.generic.publicStats.settings.ojsEmbedDescription"
+msgstr "Incrusteu aquest panell d'OpenAlex en una pàgina estàtica o bloc d'OJS mantenint els endpoints estàndard /publicStats/*."
+
+msgid "plugins.generic.publicStats.settings.openAlexSourceId"
+msgstr "ID de font a OpenAlex"
+
+msgid "plugins.generic.publicStats.settings.openAlexSourceIdDescription"
+msgstr "Identificador de font d'OpenAlex opcional (per exemple, S2764681832). Quan s'especifica, té prioritat sobre l'ISSN a tots els gràfics."
+
+msgid "plugins.generic.publicStats.journalBar.title"
+msgstr "Revista activa a OpenAlex"
+
+msgid "plugins.generic.publicStats.journalBar.placeholder"
+msgstr "ID OpenAlex (S...), ISSN (1386-6710) o cercar revista"
+
+msgid "plugins.generic.publicStats.journalBar.connect"
+msgstr "Connectar"
+
+msgid "plugins.generic.publicStats.journalBar.connected"
+msgstr "Sincronitzat"
+
+msgid "plugins.generic.publicStats.journalBar.presets"
+msgstr "Revistes freqüents"
+
+msgid "plugins.generic.publicStats.notebook.topicsTitle"
+msgstr "Principals temes de recerca"
+
+msgid "plugins.generic.publicStats.notebook.globalReach"
+msgstr "Abast citant global"
+
+msgid "plugins.generic.publicStats.notebook.sources"
+msgstr "fonts"
+
+msgid "plugins.generic.publicStats.notebook.countries"
+msgstr "països"
+
+msgid "plugins.generic.publicStats.notebook.singlePaperAuthors"
+msgstr "Autors 1 article (Lotka)"
+
+msgid "plugins.generic.publicStats.notebook.uniqueAuthors"
+msgstr "Autors únics mostrejats"
+
+msgid "plugins.generic.publicStats.notebook.activeYears"
+msgstr "Anys actius"
+
+msgid "plugins.generic.publicStats.notebook.primaryTopic"
+msgstr "Tema principal"
+
+msgid "plugins.generic.publicStats.notebook.oaTitle"
+msgstr "Distribució per ruta d'Accés Obert"
+
+msgid "plugins.generic.publicStats.notebook.authorsTitle"
+msgstr "Autors més productius (mostra)"
+
+msgid "plugins.generic.publicStats.notebook.countriesTitle"
+msgstr "Afiliacions autorals per país"
+
+msgid "plugins.generic.publicStats.notebook.institutionsTitle"
+msgstr "Principals institucions d'autors"
+
+msgid "plugins.generic.publicStats.notebook.citingCountriesTitle"
+msgstr "Països citants"
+
+msgid "plugins.generic.publicStats.notebook.citingJournalsTitle"
+msgstr "Principals revistes i fonts citants"
+

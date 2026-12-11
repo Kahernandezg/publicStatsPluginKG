@@ -953,6 +953,646 @@
         }
       });
     },
+
+    updateGlobalJournalHeader(report) {
+      if (!report || !report.source) return;
+      const src = report.source;
+      const titleEl = document.getElementById("globalJournalTitle");
+      const metaEl = document.getElementById("globalJournalMeta");
+      const inputEl = document.getElementById("globalJournalInput");
+
+      if (titleEl && src.displayName) {
+        titleEl.textContent = src.displayName;
+      }
+
+      const idLabel =
+        src.id && src.id.startsWith("S") && src.id !== "S_LOCAL_OJS"
+          ? src.id
+          : "";
+      const issnLabel = src.issnL ? `ISSN ${src.issnL}` : "";
+      const isLive = report.mode === "live";
+      const modeText = isLive
+        ? i18n.nbSourceLive || "Live OpenAlex API"
+        : i18n.nbSourceFallback || "Cached OJS Dataset";
+
+      if (metaEl) {
+        const parts = [];
+        if (idLabel) parts.push(`<span>${escapeHtml(idLabel)}</span>`);
+        if (issnLabel) parts.push(`<span>${escapeHtml(issnLabel)}</span>`);
+        parts.push(
+          `<span><span class="ps-status-dot ${isLive ? "is-live" : "is-fallback"}"></span> ${escapeHtml(modeText)}</span>`,
+        );
+        metaEl.innerHTML = parts.join("<span>&middot;</span>");
+      }
+
+      if (inputEl && document.activeElement !== inputEl) {
+        inputEl.value = idLabel || src.issnL || inputEl.value;
+      }
+    },
+
+    async renderBibliometricNotebook(identifierInput = null, forceRefresh = false) {
+      const bannerEl = document.getElementById("nbSourceBanner");
+      const kpiEl = document.getElementById("nbKpiGrid");
+      const coverageEl = document.getElementById("nbCoverageBars");
+      const tbody = document.getElementById("nbTopCitedTableBody");
+      if (!bannerEl || !kpiEl || !coverageEl || !tbody) return;
+
+      const { ChartInstances } = window.PublicStatsHelpers;
+      const safeExternalUrl = (raw) => {
+        if (!raw || typeof raw !== "string") return "";
+        return /^https?:\/\//i.test(raw) || raw.startsWith("/") ? raw : "";
+      };
+
+      Utils.showLoadingIndicator();
+      try {
+        const globalInputEl = document.getElementById("globalJournalInput");
+        const identifier =
+          (typeof identifierInput === "string" && identifierInput.trim()) ||
+          window.openAlexSourceId ||
+          (globalInputEl && globalInputEl.value.trim()) ||
+          window.defaultJournalIssn ||
+          "1386-6710";
+
+        const report = await PS.API.getBibliometricNotebook(identifier, forceRefresh);
+        if (!report || !report.source || !report.indicators) return;
+
+        this.updateGlobalJournalHeader(report);
+
+        const src = report.source;
+        const ind = report.indicators;
+
+        const warningHtml = report.warning
+          ? `<div class="ps-notebook-warning"><i class="fa-solid fa-circle-info"></i><span>${escapeHtml(report.warning)}</span></div>`
+          : "";
+
+        const openAlexHref =
+          src.id && src.id.startsWith("S") && src.id !== "S_LOCAL_OJS"
+            ? `https://openalex.org/sources/${encodeURIComponent(src.id)}`
+            : "";
+
+        const metaParts = [
+          src.id && src.id.startsWith("S") && src.id !== "S_LOCAL_OJS"
+            ? escapeHtml(src.id)
+            : null,
+          src.issnL ? `ISSN-L ${escapeHtml(src.issnL)}` : null,
+          src.publisher ? escapeHtml(src.publisher) : null,
+          src.countryCode ? escapeHtml(src.countryCode) : null,
+          src.isInDoaj ? "DOAJ" : null,
+          src.isOa ? "Open Access" : null,
+        ].filter(Boolean);
+
+        bannerEl.innerHTML = `
+          <div>
+            <div class="ps-notebook-source-title">${escapeHtml(src.displayName)}</div>
+            <div class="ps-notebook-source-meta">${metaParts.join(" &middot; ")}</div>
+            ${warningHtml}
+          </div>
+          <div>
+            ${
+              openAlexHref
+                ? `<a class="ps-notebook-btn ps-notebook-btn-ghost" href="${escapeHtml(openAlexHref)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;"><i class="fa-solid fa-arrow-up-right-from-square"></i><span>OpenAlex</span></a>`
+                : ""
+            }
+          </div>
+        `;
+
+        const renderKpiCard = (label, value, sub, accent = false) => `
+          <div class="ps-kpi-card">
+            <div class="ps-kpi-label">${escapeHtml(label)}</div>
+            <div class="ps-kpi-value${accent ? " is-accent" : ""}">${escapeHtml(String(value))}</div>
+            <div class="ps-kpi-sub">${sub ? escapeHtml(sub) : "&nbsp;"}</div>
+          </div>
+        `;
+
+        const extCite = (ind.externalCitations || 0).toLocaleString();
+        const selfCite = (ind.selfCitations || 0).toLocaleString();
+        const reachSub = `${(ind.citingCountriesCount || 0).toLocaleString()} ${i18n.nbCountries || "countries"}`;
+
+        kpiEl.innerHTML = [
+          renderKpiCard(
+            i18n.nbWorksIndexed || "Indexed works",
+            (ind.worksCount || 0).toLocaleString(),
+            `${ind.activeYearsCount ?? 0} ${(i18n.nbActiveYears || "active years").toLowerCase()}`,
+            true,
+          ),
+          renderKpiCard(
+            i18n.nbTotalCitations || "Total citations",
+            (ind.totalCitations || 0).toLocaleString(),
+            `${extCite} ${(i18n.nbExternalCitations || "external").toLowerCase()}`,
+          ),
+          renderKpiCard(
+            i18n.nbCitationsPerWork || "Citations / work",
+            ind.citationsPerWork ?? 0,
+            `${(ind.uniqueAuthorsSampled || 0).toLocaleString()} ${(i18n.nbUniqueAuthors || "authors").toLowerCase()}`,
+          ),
+          renderKpiCard(
+            i18n.nbHIndex || "h-index",
+            ind.hIndex ?? 0,
+            `${i18n.nbI10Index || "i10-index"}: ${ind.i10Index ?? 0}`,
+          ),
+          renderKpiCard(
+            i18n.nbI10Index || "i10-index",
+            ind.i10Index ?? 0,
+            `${i18n.nbPrimaryTopic || "Topic"}: ${ind.topTopicName || "-"}`,
+          ),
+          renderKpiCard(
+            i18n.nbTwoYearImpact || "2-yr mean citedness",
+            ind.twoYearMeanCitedness ?? 0,
+            "OpenAlex 2yr impact",
+          ),
+          renderKpiCard(
+            i18n.nbSelfCitationRate || "Self-citation rate",
+            `${ind.selfCitationRatePct ?? 0}%`,
+            `${selfCite} ${(i18n.nbSelfCitations || "self-citations").toLowerCase()}`,
+          ),
+          renderKpiCard(
+            i18n.nbGlobalReach || "Global citing reach",
+            `${(ind.citingSourcesCount || 0).toLocaleString()} ${i18n.nbSources || "sources"}`,
+            reachSub,
+          ),
+        ].join("");
+
+        const clampPct = (v) => Math.max(0, Math.min(100, Number(v) || 0));
+        const coverageItems = [
+          { label: i18n.nbDoiCoverage || "DOI coverage", pct: clampPct(ind.doiCoveragePct) },
+          { label: i18n.nbOrcidCoverage || "ORCID coverage", pct: clampPct(ind.orcidCoveragePct) },
+          { label: i18n.nbOaCoverage || "Open Access rate", pct: clampPct(ind.openAccessPct) },
+          { label: i18n.nbSdgCoverage || "UN SDGs coverage", pct: clampPct(ind.sdgCoveragePct) },
+          { label: i18n.nbSinglePaperAuthors || "1-paper authors (Lotka)", pct: clampPct(ind.singlePaperAuthorsPct) },
+        ];
+        coverageEl.innerHTML = coverageItems
+          .map(
+            (item) => `
+              <div class="ps-coverage-metric">
+                <div class="ps-coverage-item-head">
+                  <span>${escapeHtml(item.label)}</span>
+                  <strong>${item.pct.toFixed(1)}%</strong>
+                </div>
+                <div class="ps-coverage-track">
+                  <div class="ps-coverage-fill" style="width:${item.pct}%;"></div>
+                </div>
+              </div>
+            `,
+          )
+          .join("");
+
+        const setCanvasEmpty = (canvasId, msg) => {
+          const canvas = document.getElementById(canvasId);
+          if (!canvas || !canvas.parentElement) return null;
+          const wrap = canvas.parentElement;
+          let emptyEl = wrap.querySelector(".ps-chart-empty");
+          if (msg) {
+            canvas.style.display = "none";
+            if (!emptyEl) {
+              emptyEl = document.createElement("div");
+              emptyEl.className = "ps-chart-empty";
+              wrap.appendChild(emptyEl);
+            }
+            emptyEl.textContent = msg;
+            return null;
+          }
+          if (emptyEl) emptyEl.remove();
+          canvas.style.display = "";
+          return canvas;
+        };
+
+        const destroyNbChart = (key) => {
+          if (ChartInstances[key]) {
+            ChartInstances[key].destroy();
+            ChartInstances[key] = null;
+          }
+        };
+
+        const PLOT_GRID = "rgba(15, 23, 42, 0.07)";
+        const PLOT_TICK = "#475569";
+        const truncateLabel = (s, maxLen = 34) => {
+          const str = String(s || "");
+          return str.length > maxLen ? `${str.slice(0, maxLen - 1)}…` : str;
+        };
+
+        const renderHorizontalPlotBar = (
+          instanceKey,
+          canvasId,
+          rows,
+          getLabel,
+          getValue,
+          getColor,
+          valueLabel,
+          tooltipSuffix = "",
+        ) => {
+          destroyNbChart(instanceKey);
+          if (!rows || rows.length === 0) {
+            setCanvasEmpty(canvasId, i18n.noDataAvailable || "No data available");
+            return;
+          }
+          const canvas = setCanvasEmpty(canvasId, null);
+          if (!canvas) return;
+          const fullLabels = rows.map((r) => String(getLabel(r) || "-"));
+          const shortLabels = fullLabels.map((l) => truncateLabel(l, 32));
+          const values = rows.map((r) => Number(getValue(r)) || 0);
+          const bgColors = rows.map((r, idx) => getColor(r, idx));
+
+          ChartInstances[instanceKey] = new Chart(canvas.getContext("2d"), {
+            type: "bar",
+            data: {
+              labels: shortLabels,
+              datasets: [
+                {
+                  label: valueLabel,
+                  data: values,
+                  backgroundColor: bgColors,
+                  borderRadius: 3,
+                  borderSkipped: false,
+                  barPercentage: 0.72,
+                  categoryPercentage: 0.82,
+                },
+              ],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              indexAxis: "y",
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  callbacks: {
+                    title: (items) => {
+                      const idx = items?.[0]?.dataIndex ?? 0;
+                      return fullLabels[idx] || "";
+                    },
+                    label: (ctx) => {
+                      const suffix = tooltipSuffix ? ` ${tooltipSuffix}` : "";
+                      return ` ${Number(ctx.parsed.x || 0).toLocaleString()}${suffix}`;
+                    },
+                  },
+                },
+              },
+              scales: {
+                x: {
+                  beginAtZero: true,
+                  border: { display: false },
+                  grid: { color: PLOT_GRID },
+                  ticks: { precision: 0, color: PLOT_TICK, font: { size: 11 } },
+                },
+                y: {
+                  border: { display: false },
+                  grid: { display: false },
+                  ticks: { autoSkip: false, color: "#1e293b", font: { size: 11.5 } },
+                },
+              },
+            },
+          });
+        };
+
+        // 1. Annual Output & Citations dual Plot-style chart
+        const annualSeries = report.annualSeries || [];
+        destroyNbChart("nbAnnual");
+        if (annualSeries.length === 0) {
+          setCanvasEmpty("nbAnnualChart", i18n.noAnnualData || "No annual data available");
+        } else {
+          const annualCanvas = setCanvasEmpty("nbAnnualChart", null);
+          if (annualCanvas) {
+            ChartInstances.nbAnnual = new Chart(annualCanvas.getContext("2d"), {
+              type: "bar",
+              data: {
+                labels: annualSeries.map((r) => r.year),
+                datasets: [
+                  {
+                    type: "bar",
+                    label: i18n.nbWorksPublished || "Works published",
+                    data: annualSeries.map((r) => r.works),
+                    backgroundColor: "rgba(139, 38, 53, 0.78)",
+                    borderColor: "#8b2635",
+                    borderWidth: 0,
+                    borderRadius: 3,
+                    yAxisID: "y",
+                  },
+                  {
+                    type: "line",
+                    label: i18n.nbTotalCitations || "Citations",
+                    data: annualSeries.map((r) => r.citations),
+                    borderColor: "#2563eb",
+                    backgroundColor: "rgba(37, 99, 235, 0.1)",
+                    borderWidth: 2.2,
+                    tension: 0.28,
+                    pointRadius: 3,
+                    pointBackgroundColor: "#2563eb",
+                    yAxisID: "y1",
+                  },
+                ],
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: "index", intersect: false },
+                plugins: {
+                  legend: {
+                    position: "top",
+                    align: "end",
+                    labels: { boxWidth: 12, usePointStyle: true, color: PLOT_TICK, font: { size: 12 } },
+                  },
+                },
+                scales: {
+                  x: {
+                    border: { display: false },
+                    grid: { display: false },
+                    ticks: { color: PLOT_TICK, font: { size: 11 } },
+                  },
+                  y: {
+                    beginAtZero: true,
+                    position: "left",
+                    border: { display: false },
+                    grid: { color: PLOT_GRID },
+                    ticks: { precision: 0, color: PLOT_TICK, font: { size: 11 } },
+                  },
+                  y1: {
+                    beginAtZero: true,
+                    position: "right",
+                    border: { display: false },
+                    grid: { drawOnChartArea: false },
+                    ticks: { precision: 0, color: "#2563eb", font: { size: 11 } },
+                  },
+                },
+              },
+            });
+          }
+        }
+        const annualNote = document.getElementById("nbAnnualNote");
+        if (annualNote) {
+          annualNote.textContent = `${i18n.nbActiveYears || "Active publication years"}: ${ind.activeYearsCount || 0}  ·  ${i18n.nbPrimaryTopic || "Primary topic"}: ${ind.topTopicName || "-"}`;
+        }
+
+        // 2. Open Access Route Breakdown (horizontal bar Plot)
+        const oaMap = report.oaBreakdown || {};
+        const oaPalette = {
+          diamond: { label: i18n.oaDiamond || "Diamond", color: "#0d9488" },
+          gold: { label: i18n.oaGold || "Gold", color: "#eab308" },
+          hybrid: { label: i18n.oaHybrid || "Hybrid", color: "#f97316" },
+          green: { label: i18n.oaGreen || "Green", color: "#16a34a" },
+          bronze: { label: i18n.oaBronze || "Bronze", color: "#a855f7" },
+          closed: { label: i18n.oaClosed || "Closed", color: "#94a3b8" },
+        };
+        const oaRows = Object.keys(oaPalette)
+          .map((key) => ({
+            key,
+            label: oaPalette[key].label,
+            color: oaPalette[key].color,
+            count: Number(oaMap[key] || 0),
+          }))
+          .filter((r) => r.count > 0)
+          .sort((a, b) => b.count - a.count);
+        renderHorizontalPlotBar(
+          "nbOa",
+          "nbOaChart",
+          oaRows,
+          (r) => r.label,
+          (r) => r.count,
+          (r) => r.color,
+          i18n.articles || "Articles",
+          i18n.articles || "articles",
+        );
+        const oaNote = document.getElementById("nbOaNote");
+        if (oaNote) {
+          const totalOa = oaRows.reduce((s, r) => s + r.count, 0);
+          oaNote.textContent = `${i18n.nbOaCoverage || "Open Access rate"}: ${ind.openAccessPct ?? 0}%  ·  ${totalOa.toLocaleString()} ${(i18n.articlesAnalyzed || "articles analyzed").toLowerCase()}`;
+        }
+
+        // 3. Editorial Endogamy / Self-Citation Doughnut (chartEditorialEndogamy)
+        destroyNbChart("nbSelfCitation");
+        const extVal = Number(ind.externalCitations || 0);
+        const selfVal = Number(ind.selfCitations || 0);
+        if (extVal === 0 && selfVal === 0) {
+          setCanvasEmpty("nbSelfCitationChart", i18n.noCitationData || "No citation data");
+        } else {
+          const selfCanvas = setCanvasEmpty("nbSelfCitationChart", null);
+          if (selfCanvas) {
+            ChartInstances.nbSelfCitation = new Chart(selfCanvas.getContext("2d"), {
+              type: "doughnut",
+              data: {
+                labels: [
+                  i18n.nbExternalCitations || "External citations",
+                  i18n.nbSelfCitations || "Self-citations",
+                ],
+                datasets: [
+                  {
+                    data: [extVal, selfVal],
+                    backgroundColor: ["#0f766e", "#f59e0b"],
+                    borderWidth: 2,
+                    borderColor: "#fff",
+                  },
+                ],
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: "62%",
+                plugins: {
+                  legend: {
+                    position: "bottom",
+                    labels: { boxWidth: 12, usePointStyle: true, color: PLOT_TICK, font: { size: 12 } },
+                  },
+                },
+              },
+            });
+          }
+        }
+        const selfNote = document.getElementById("nbSelfCitationNote");
+        if (selfNote) {
+          selfNote.textContent = `${i18n.nbSelfCitationRate || "Self-citation rate"}: ${ind.selfCitationRatePct || 0}%  ·  ${(ind.citingSourcesCount || 0).toLocaleString()} ${i18n.nbSources || "sources"}  ·  ${(ind.citingCountriesCount || 0).toLocaleString()} ${i18n.nbCountries || "countries"}`;
+        }
+
+        // 4. Most Productive Authors (chartAuthors)
+        const authorsRows = (report.topAuthors || []).slice(0, 10);
+        renderHorizontalPlotBar(
+          "nbAuthors",
+          "nbAuthorsChart",
+          authorsRows,
+          (a) => a.name,
+          (a) => a.works,
+          (_, idx) => (idx < 3 ? "#8b2635" : "#4269d0"),
+          i18n.publications || "Works",
+          i18n.publications || "works",
+        );
+        const authorsNote = document.getElementById("nbAuthorsNote");
+        if (authorsNote) {
+          authorsNote.textContent = `${i18n.nbUniqueAuthors || "Unique authors sampled"}: ${(ind.uniqueAuthorsSampled || 0).toLocaleString()}  ·  Top ${authorsRows.length}`;
+        }
+
+        // 5. Lotka's Law chart (chartLotka)
+        const lotkaData = report.lotkaDistribution || [];
+        destroyNbChart("nbLotka");
+        if (lotkaData.length === 0) {
+          setCanvasEmpty("nbLotkaChart", i18n.noAuthorsData || "No author data available");
+        } else {
+          const lotkaCanvas = setCanvasEmpty("nbLotkaChart", null);
+          if (lotkaCanvas) {
+            ChartInstances.nbLotka = new Chart(lotkaCanvas.getContext("2d"), {
+              type: "bar",
+              data: {
+                labels: lotkaData.map((d) => `${d.publications} pub`),
+                datasets: [
+                  {
+                    type: "bar",
+                    label: i18n.nbObservedAuthors || "Observed authors",
+                    data: lotkaData.map((d) => d.observedAuthors),
+                    backgroundColor: "rgba(139, 38, 53, 0.82)",
+                    borderRadius: 3,
+                  },
+                  {
+                    type: "line",
+                    label: i18n.nbLotkaTheoretical || "Lotka (1/n²)",
+                    data: lotkaData.map((d) => d.theoreticalAuthors),
+                    borderColor: "#0f766e",
+                    borderDash: [5, 4],
+                    borderWidth: 2,
+                    tension: 0.25,
+                    pointRadius: 3,
+                  },
+                ],
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                  legend: {
+                    position: "top",
+                    align: "end",
+                    labels: { boxWidth: 12, usePointStyle: true, color: PLOT_TICK, font: { size: 11.5 } },
+                  },
+                },
+                scales: {
+                  x: { border: { display: false }, grid: { display: false }, ticks: { color: PLOT_TICK } },
+                  y: { beginAtZero: true, border: { display: false }, grid: { color: PLOT_GRID }, ticks: { precision: 0, color: PLOT_TICK } },
+                },
+              },
+            });
+          }
+        }
+        const lotkaNote = document.getElementById("nbLotkaNote");
+        if (lotkaNote) {
+          lotkaNote.textContent = `${i18n.nbUniqueAuthors || "Unique authors sampled"}: ${(ind.uniqueAuthorsSampled || 0).toLocaleString()}  ·  ${i18n.nbSinglePaperAuthors || "1-paper authors"}: ${ind.singlePaperAuthorsPct || 0}%`;
+        }
+
+        // 6. Authorships by Country (chartCountries)
+        const countryRows = (report.authorsByCountry || []).slice(0, 10);
+        renderHorizontalPlotBar(
+          "nbCountries",
+          "nbCountriesChart",
+          countryRows,
+          (c) => `${c.country_name} (${c.country_code})`,
+          (c) => c.total_count,
+          () => "#2563eb",
+          i18n.authors || "Authors",
+          i18n.publications || "works",
+        );
+
+        // 7. Authorships by Institution (chartInstitutions)
+        const instRows = (report.authorsByInstitution || []).slice(0, 10);
+        renderHorizontalPlotBar(
+          "nbInstitutions",
+          "nbInstitutionsChart",
+          instRows,
+          (i) => i.institution,
+          (i) => i.total_count,
+          () => "#0f766e",
+          i18n.publications || "Works",
+          i18n.publications || "works",
+        );
+
+        // 8. Citing Countries (chartCitationsCountries)
+        const citingCountryRows = (report.citingCountries || []).slice(0, 10);
+        renderHorizontalPlotBar(
+          "nbCitingCountries",
+          "nbCitingCountriesChart",
+          citingCountryRows,
+          (c) => `${c.country_name} (${c.country_code})`,
+          (c) => c.citations_count,
+          () => "#7c3aed",
+          i18n.citations || "Citations",
+          i18n.citations || "citations",
+        );
+
+        // 9. Top Citing Journals / Sources (highlighting journal self-citations)
+        const citingJournalRows = (report.citingJournals || []).slice(0, 10);
+        renderHorizontalPlotBar(
+          "nbCitingJournals",
+          "nbCitingJournalsChart",
+          citingJournalRows,
+          (j) => (j.isSelf ? `★ ${j.name}` : j.name),
+          (j) => j.citations,
+          (j) => (j.isSelf ? "#f59e0b" : "#3b82f6"),
+          i18n.citations || "Citations",
+          i18n.citations || "citations",
+        );
+
+        // 10. UN SDGs chart (chartODS) with UN SDG categorical palette
+        const SDG_COLORS = [
+          "#e5243b", "#dda63a", "#4c9f38", "#c5192d", "#ff3a21",
+          "#26bde2", "#fcc30b", "#a21942", "#fd6925", "#dd1367",
+          "#fd9d24", "#bf8b2e", "#3f7e44", "#0a97d9", "#56c02b",
+          "#00689d", "#19486a",
+        ];
+        const sdgData = (report.sdgDistribution || []).slice(0, 10);
+        renderHorizontalPlotBar(
+          "nbSdg",
+          "nbSdgChart",
+          sdgData,
+          (s) => s.name,
+          (s) => s.count,
+          (s, idx) => {
+            const num = parseInt(String(s.id || "").replace(/\D/g, ""), 10);
+            if (num >= 1 && num <= 17) return SDG_COLORS[num - 1];
+            return SDG_COLORS[idx % SDG_COLORS.length];
+          },
+          i18n.nbWorksIndexed || "Works",
+          i18n.publications || "works",
+        );
+
+        // 11. Top Research Topics chart
+        const topicsData = (report.topics || []).slice(0, 10);
+        renderHorizontalPlotBar(
+          "nbTopics",
+          "nbTopicsChart",
+          topicsData,
+          (t) => t.name,
+          (t) => t.count,
+          (_, idx) => (idx === 0 ? "#8b2635" : "#475569"),
+          i18n.articles || "Articles",
+          i18n.articles || "articles",
+        );
+
+        // Top Cited Works table
+        const works = report.topCitedWorks || [];
+        if (works.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" class="ps-empty-message">${i18n.noCitationData || "No citation data"}</td></tr>`;
+        } else {
+          tbody.innerHTML = "";
+          works.forEach((w, idx) => {
+            const row = tbody.insertRow();
+            row.insertCell(0).textContent = idx + 1;
+            const titleCell = row.insertCell(1);
+            const href = safeExternalUrl(w.url || w.doi);
+            titleCell.innerHTML = href
+              ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(w.title)}</a>`
+              : escapeHtml(w.title);
+            row.insertCell(2).textContent = w.authors || "-";
+            row.insertCell(3).textContent = w.year || "-";
+            const oaCell = row.insertCell(4);
+            const oaSafe = String(w.oaStatus || "unknown").toLowerCase().replace(/[^a-z]/g, "");
+            oaCell.innerHTML = `<span class="ps-oa-label oa-${oaSafe}">${escapeHtml(w.oaStatus || "unknown")}</span>`;
+            const citCell = row.insertCell(5);
+            citCell.className = "ps-cell-bold-right";
+            citCell.textContent = (w.citations || 0).toLocaleString();
+          });
+        }
+      } catch (error) {
+        if (error && error.code === "STALE_REQUEST") return;
+        console.error("Error rendering Bibliometric Notebook:", error);
+        bannerEl.innerHTML = `<div class="ps-error-message">${escapeHtml(i18n.errorLoading || "Error loading OpenAlex data")}</div>`;
+      } finally {
+        Utils.hideLoadingIndicator();
+      }
+    },
   };
 
   PS.AuthorStats = AuthorStats;

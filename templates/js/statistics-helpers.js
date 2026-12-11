@@ -48,6 +48,17 @@
     language: null,
     languageTrends: null,
     rejectionRate: null,
+    nbAnnual: null,
+    nbOa: null,
+    nbLotka: null,
+    nbAuthors: null,
+    nbCountries: null,
+    nbInstitutions: null,
+    nbCitingCountries: null,
+    nbCitingJournals: null,
+    nbSdg: null,
+    nbTopics: null,
+    nbSelfCitation: null,
   };
 
   const Utils = {

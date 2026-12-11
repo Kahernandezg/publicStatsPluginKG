@@ -948,3 +948,175 @@ msgstr "No hay revisores para el período seleccionado."
 
 msgid "plugins.generic.publicStats.noArticlesData"
 msgstr "No hay datos de artículos"
+
+# ============================================================
+# BIBLIOMETRIC NOTEBOOK (OPENALEX) & OJS INTEGRATION
+# ============================================================
+msgid "plugins.generic.publicStats.bibliometricNotebook"
+msgstr "Cuaderno Bibliométrico (OpenAlex)"
+
+msgid "plugins.generic.publicStats.bibliometricNotebookDesc"
+msgstr "19 indicadores bibliométricos de OpenAlex alineados con la arquitectura Notebook Coding y OJS"
+
+msgid "plugins.generic.publicStats.notebook.issnPlaceholder"
+msgstr "ISSN (ej. 1386-6710)"
+
+msgid "plugins.generic.publicStats.notebook.analyze"
+msgstr "Consultar OpenAlex"
+
+msgid "plugins.generic.publicStats.notebook.sourceLive"
+msgstr "API OpenAlex en vivo"
+
+msgid "plugins.generic.publicStats.notebook.sourceFallback"
+msgstr "Datos locales OJS"
+
+msgid "plugins.generic.publicStats.notebook.worksIndexed"
+msgstr "Trabajos indexados"
+
+msgid "plugins.generic.publicStats.notebook.totalCitations"
+msgstr "Citas totales"
+
+msgid "plugins.generic.publicStats.notebook.citationsPerWork"
+msgstr "Citas / trabajo"
+
+msgid "plugins.generic.publicStats.notebook.hIndex"
+msgstr "Índice h"
+
+msgid "plugins.generic.publicStats.notebook.i10Index"
+msgstr "Índice i10"
+
+msgid "plugins.generic.publicStats.notebook.twoYearImpact"
+msgstr "Impacto medio 2 años"
+
+msgid "plugins.generic.publicStats.notebook.doiCoverage"
+msgstr "Cobertura DOI"
+
+msgid "plugins.generic.publicStats.notebook.orcidCoverage"
+msgstr "Cobertura ORCID"
+
+msgid "plugins.generic.publicStats.notebook.oaCoverage"
+msgstr "Acceso Abierto"
+
+msgid "plugins.generic.publicStats.notebook.sdgCoverage"
+msgstr "Cobertura ODS (ONU)"
+
+msgid "plugins.generic.publicStats.notebook.selfCitationRate"
+msgstr "Tasa de autocita"
+
+msgid "plugins.generic.publicStats.notebook.externalCitations"
+msgstr "Citas externas"
+
+msgid "plugins.generic.publicStats.notebook.selfCitations"
+msgstr "Autocitas de revista"
+
+msgid "plugins.generic.publicStats.notebook.annualOutputCitations"
+msgstr "Producción y citas anuales"
+
+msgid "plugins.generic.publicStats.notebook.lotkaTitle"
+msgstr "Productividad autoral (Ley de Lotka)"
+
+msgid "plugins.generic.publicStats.notebook.sdgTitle"
+msgstr "Objetivos de Desarrollo Sostenible (ODS)"
+
+msgid "plugins.generic.publicStats.notebook.selfCitationTitle"
+msgstr "Proporción de autocitas de la revista"
+
+msgid "plugins.generic.publicStats.notebook.coverageTitle"
+msgstr "Completitud de metadatos y ciencia abierta"
+
+msgid "plugins.generic.publicStats.notebook.topCitedSample"
+msgstr "Trabajos más citados (muestra OpenAlex)"
+
+msgid "plugins.generic.publicStats.notebook.observedAuthors"
+msgstr "Autores observados"
+
+msgid "plugins.generic.publicStats.notebook.lotkaTheoretical"
+msgstr "Ley de Lotka (1/n²)"
+
+msgid "plugins.generic.publicStats.notebook.worksPublished"
+msgstr "Trabajos publicados"
+
+msgid "plugins.generic.publicStats.settings.journalIssn"
+msgstr "ISSN de la revista (OpenAlex)"
+
+msgid "plugins.generic.publicStats.settings.journalIssnDescription"
+msgstr "ISSN utilizado para consultar métricas de fuente e indicadores en vivo desde OpenAlex (por ejemplo, 1386-6710)."
+
+msgid "plugins.generic.publicStats.settings.openAlexApiKeyStatus"
+msgstr "Estado de la API Key de OpenAlex"
+
+msgid "plugins.generic.publicStats.settings.openAlexApiKeyConfigured"
+msgstr "Configurada en el entorno del servidor (OPENALEX_API_KEY)"
+
+msgid "plugins.generic.publicStats.settings.openAlexApiKeyMissing"
+msgstr "No configurada en el servidor (modo polite pool / respaldo)"
+
+msgid "plugins.generic.publicStats.settings.ojsEmbedTitle"
+msgstr "Incrustación iframe en OJS y compatibilidad"
+
+msgid "plugins.generic.publicStats.settings.ojsEmbedDescription"
+msgstr "Incruste este panel de OpenAlex en una página estática o bloque de OJS manteniendo los endpoints estándar /publicStats/*."
+
+msgid "plugins.generic.publicStats.settings.openAlexSourceId"
+msgstr "ID de fuente en OpenAlex"
+
+msgid "plugins.generic.publicStats.settings.openAlexSourceIdDescription"
+msgstr "Identificador de fuente de OpenAlex opcional (por ejemplo, S2764681832). Cuando se especifica, tiene prioridad sobre el ISSN en todos los gráficos."
+
+msgid "plugins.generic.publicStats.journalBar.title"
+msgstr "Revista activa en OpenAlex"
+
+msgid "plugins.generic.publicStats.journalBar.placeholder"
+msgstr "ID OpenAlex (S...), ISSN (1386-6710) o buscar revista"
+
+msgid "plugins.generic.publicStats.journalBar.connect"
+msgstr "Conectar"
+
+msgid "plugins.generic.publicStats.journalBar.connected"
+msgstr "Sincronizado"
+
+msgid "plugins.generic.publicStats.journalBar.presets"
+msgstr "Revistas frecuentes"
+
+msgid "plugins.generic.publicStats.notebook.topicsTitle"
+msgstr "Principales temas de investigación"
+
+msgid "plugins.generic.publicStats.notebook.globalReach"
+msgstr "Alcance citante global"
+
+msgid "plugins.generic.publicStats.notebook.sources"
+msgstr "fuentes"
+
+msgid "plugins.generic.publicStats.notebook.countries"
+msgstr "países"
+
+msgid "plugins.generic.publicStats.notebook.singlePaperAuthors"
+msgstr "Autores 1 artículo (Lotka)"
+
+msgid "plugins.generic.publicStats.notebook.uniqueAuthors"
+msgstr "Autores únicos muestreados"
+
+msgid "plugins.generic.publicStats.notebook.activeYears"
+msgstr "Años activos"
+
+msgid "plugins.generic.publicStats.notebook.primaryTopic"
+msgstr "Tema principal"
+
+msgid "plugins.generic.publicStats.notebook.oaTitle"
+msgstr "Distribución por ruta de Acceso Abierto"
+
+msgid "plugins.generic.publicStats.notebook.authorsTitle"
+msgstr "Autores más productivos (muestra)"
+
+msgid "plugins.generic.publicStats.notebook.countriesTitle"
+msgstr "Afiliaciones autorales por país"
+
+msgid "plugins.generic.publicStats.notebook.institutionsTitle"
+msgstr "Principales instituciones de autores"
+
+msgid "plugins.generic.publicStats.notebook.citingCountriesTitle"
+msgstr "Países citantes"
+
+msgid "plugins.generic.publicStats.notebook.citingJournalsTitle"
+msgstr "Principales revistas y fuentes citantes"
+

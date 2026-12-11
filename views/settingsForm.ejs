@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="<%= locale %>">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= t('plugins.generic.publicStats.settings') %> — <%= t('plugins.generic.publicStats.statistics') %></title>
+  <link rel="stylesheet" href="/templates/styles/vendor/fontawesome/css/fontawesome.min.css" />
+  <link rel="stylesheet" href="/templates/styles/vendor/fontawesome/css/solid.min.css" />
+  <style>
+    :root {
+      --ps-primary: <%= primaryColor %>;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: #f5f6f8;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      color: #333;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .ps-topbar {
+      background: #fff;
+      border-bottom: 1px solid #e5e5e5;
+      padding: 10px 24px;
+    }
+
+    .ps-topbar-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .ps-topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 15px;
+      color: var(--ps-primary);
+      text-decoration: none;
+    }
+
+    .ps-back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      color: #444;
+      background: #fff;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 13px;
+    }
+
+    .ps-back-link:hover {
+      border-color: var(--ps-primary);
+      color: var(--ps-primary);
+    }
+
+    .ps-settings-container {
+      max-width: 900px;
+      margin: 28px auto;
+      padding: 28px 32px;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .ps-settings-container h1 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .ps-form-section {
+      margin-bottom: 24px;
+    }
+
+    .ps-form-section > label,
+    .ps-form-section-title {
+      display: block;
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 6px;
+      color: #222;
+    }
+
+    .pkp_help {
+      margin: 6px 0 0;
+      font-size: 12px;
+      color: #666;
+    }
+
+    .ps-form-intro {
+      margin: 4px 0 20px 0;
+      color: #555;
+      font-size: 13px;
+    }
+
+    .ps-text-input {
+      width: 100%;
+      max-width: 380px;
+      padding: 7px 10px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 14px;
+      box-sizing: border-box;
+    }
+
+    /* Color picker */
+    .ps-color-picker {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+    .ps-color-picker input[type="color"] {
+      width: 40px;
+      height: 32px;
+      padding: 0;
+      border: 1px solid #ccc;
+      cursor: pointer;
+    }
+    .ps-color-picker input[type="text"] {
+      width: 92px;
+      font-family: monospace;
+      padding: 6px 8px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+    .ps-color-variants {
+      display: inline-flex;
+      gap: 3px;
+      align-items: center;
+    }
+    .ps-color-swatch {
+      width: 22px;
+      height: 22px;
+      border: 1px solid rgba(0, 0, 0, 0.15);
+    }
+    .ps-color-swatch.primary { outline: 1px solid #555; }
+
+    /* Section accordion */
+    .ps-sections-editor {
+      display: flex;
+      flex-direction: column;
+      margin-top: 6px;
+      border-top: 1px solid #e7e7e7;
+    }
+    .ps-group-block {
+      border-bottom: 1px solid #e7e7e7;
+    }
+    .ps-group-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 2px;
+    }
+    .ps-group-check {
+      flex-shrink: 0;
+      margin: 0;
+    }
+    .ps-group-title {
+      flex: 1;
+      font-size: 13px;
+      color: #333;
+      font-weight: 500;
+    }
+    .ps-toggle-btn {
+      background: none;
+      border: none;
+      padding: 0 6px;
+      cursor: pointer;
+      color: #888;
+      font-size: 16px;
+      line-height: 1;
+    }
+    .ps-toggle-btn:hover { color: #333; }
+    .ps-subs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 6px 16px;
+      padding: 4px 0 12px 22px;
+    }
+    .ps-sub-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      line-height: 1.3;
+      color: #555;
+      font-weight: normal;
+      cursor: pointer;
+    }
+    .ps-sub-label input[type="checkbox"] {
+      flex-shrink: 0;
+      margin: 0;
+    }
+
+    .ps-info-box {
+      margin-top: 10px;
+      padding: 10px 14px;
+      background: #f0f6fb;
+      border-left: 3px solid #2b6cb0;
+      border-radius: 4px;
+      font-size: 12px;
+      color: #2d3748;
+    }
+
+    .ps-form-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #e7e7e7;
+    }
+
+    .pkp_button {
+      padding: 7px 14px;
+      border: 1px solid #ccc;
+      background: #fff;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      color: #333;
+    }
+
+    .pkp_button_primary {
+      background: var(--ps-primary);
+      border-color: var(--ps-primary);
+      color: #fff;
+    }
+
+    .ps-saved-banner {
+      margin-bottom: 16px;
+      padding: 10px 14px;
+      background: #ebf8ef;
+      border: 1px solid #9ae6b4;
+      color: #22543d;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <header class="ps-topbar">
+    <div class="ps-topbar-inner">
+      <a href="/publicStats/total?lang=<%= locale %>" class="ps-topbar-brand">
+        <i class="fa-solid fa-sliders"></i>
+        <span><%= t('plugins.generic.publicStats.settings') %></span>
+      </a>
+      <a href="/publicStats/total?lang=<%= locale %>" class="ps-back-link">
+        <i class="fa-solid fa-arrow-left"></i>
+        <span><%= t('plugins.generic.publicStats.statistics') %></span>
+      </a>
+    </div>
+  </header>
+
+  <main class="ps-settings-container">
+    <h1><%= t('plugins.generic.publicStats.displayName') %></h1>
+    <p class="ps-form-intro"><%= t('plugins.generic.publicStats.settings.description') %></p>
+
+    <% if (saved) { %>
+      <div class="ps-saved-banner"><%= t('plugins.generic.publicStats.settings.saved', 'Settings saved.') %></div>
+    <% } %>
+
+    <form id="publicStatsSettingsForm" method="post" action="/publicStats/settings?lang=<%= locale %>">
+      <div class="ps-form-section">
+        <label for="openAlexSourceId"><%= t('plugins.generic.publicStats.settings.openAlexSourceId') %></label>
+        <input class="ps-text-input" type="text" id="openAlexSourceId" name="openAlexSourceId" value="<%= openAlexSourceId %>" placeholder="S2764681832" maxlength="20" />
+        <p class="pkp_help"><%= t('plugins.generic.publicStats.settings.openAlexSourceIdDescription') %></p>
+      </div>
+
+      <div class="ps-form-section">
+        <label for="journalIssn"><%= t('plugins.generic.publicStats.settings.journalIssn') %></label>
+        <input class="ps-text-input" type="text" id="journalIssn" name="journalIssn" value="<%= journalIssn %>" placeholder="1386-6710" maxlength="9" />
+        <p class="pkp_help"><%= t('plugins.generic.publicStats.settings.journalIssnDescription') %></p>
+      </div>
+
+      <div class="ps-form-section">
+        <label for="openAlexEmail"><%= t('plugins.generic.publicStats.settings.openAlexEmail') %></label>
+        <input class="ps-text-input" type="text" id="openAlexEmail" name="openAlexEmail" value="<%= openAlexEmail %>" />
+        <p class="pkp_help"><%= t('plugins.generic.publicStats.settings.openAlexEmailDescription') %></p>
+        <div class="ps-info-box" style="margin-top: 12px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; background:<%= hasApiKey ? '#ebf8ef' : '#f8fafc' %>; border-left-color:<%= hasApiKey ? '#27ae60' : '#94a3b8' %>;">
+          <span>
+            <strong><%= t('plugins.generic.publicStats.settings.openAlexApiKeyStatus') %>:</strong>
+            <%= hasApiKey ? t('plugins.generic.publicStats.settings.openAlexApiKeyConfigured') : t('plugins.generic.publicStats.settings.openAlexApiKeyMissing') %>
+          </span>
+        </div>
+      </div>
+
+      <div class="ps-form-section">
+        <span class="ps-form-section-title"><%= t('plugins.generic.publicStats.settings.enabledSections') %></span>
+        <p class="pkp_help" style="margin-top:0;margin-bottom:8px;"><%= t('plugins.generic.publicStats.settings.enabledSectionsDescription') %></p>
+        <div class="ps-sections-editor">
+          <% Object.entries(subsections).forEach(function([groupId, groupSections]) { %>
+            <div class="ps-group-block">
+              <div class="ps-group-bar">
+                <input type="checkbox" class="ps-group-check" data-group="<%= groupId %>" title="<%= t(sectionGroups[groupId]) %>" />
+                <span class="ps-group-title"><%= t(sectionGroups[groupId]) %></span>
+                <button type="button" class="ps-toggle-btn" data-group="<%= groupId %>" aria-expanded="false" title="<%= t('plugins.generic.publicStats.settings.toggleSubsections') %>">›</button>
+              </div>
+              <div class="ps-subs-grid" id="ps-subs-<%= groupId %>" style="display:none">
+                <% Object.entries(groupSections).forEach(function([sectionId, labelKey]) { %>
+                  <label class="ps-sub-label">
+                    <input type="checkbox" class="ps-sub-check" name="enabledSubsections[]" value="<%= sectionId %>" data-group="<%= groupId %>" <%= enabledSubsections.includes(sectionId) ? 'checked' : '' %> />
+                    <span><%= t(labelKey) %></span>
+                  </label>
+                <% }); %>
+              </div>
+            </div>
+          <% }); %>
+        </div>
+      </div>
+
+      <div class="ps-form-section">
+        <label for="primaryColor"><%= t('plugins.generic.publicStats.settings.primaryColor') %></label>
+        <div class="ps-color-picker">
+          <input type="color" id="colorPicker" value="<%= primaryColor %>" />
+          <input type="text" id="primaryColor" name="primaryColor" value="<%= primaryColor %>" maxlength="7" />
+          <span class="ps-color-variants" id="colorVariants" aria-label="<%= t('plugins.generic.publicStats.settings.colorVariants') %>"></span>
+          <button type="button" class="pkp_button" id="resetColorBtn"><%= t('plugins.generic.publicStats.settings.resetColor') %></button>
+        </div>
+        <p class="pkp_help"><%= t('plugins.generic.publicStats.settings.primaryColorDescription') %></p>
+        <div class="ps-info-box"><%= t('plugins.generic.publicStats.settings.colorAffectedElements') %></div>
+      </div>
+
+      <div class="ps-form-section">
+        <span class="ps-form-section-title"><%= t('plugins.generic.publicStats.settings.ojsEmbedTitle') %></span>
+        <p class="pkp_help" style="margin-top:0;margin-bottom:8px;"><%= t('plugins.generic.publicStats.settings.ojsEmbedDescription') %></p>
+        <div style="display:flex; gap:8px; align-items:flex-start; flex-wrap:wrap;">
+          <% const embedSourceParam = openAlexSourceId || journalIssn ? '&source=' + encodeURIComponent(openAlexSourceId || journalIssn) : ''; %>
+          <textarea id="ojsEmbedCode" readonly rows="3" style="flex:1; min-width:260px; font-family:monospace; font-size:12px; padding:8px 10px; border:1px solid #cbd5e1; border-radius:4px; background:#f8fafc; color:#1e293b;">&lt;iframe src="<%= baseUrl %>/publicStats/total?embed=1&amp;lang=<%= locale %><%= embedSourceParam %>" style="width:100%;min-height:920px;border:0;border-radius:8px;" loading="lazy" title="OJS Public Statistics &amp; OpenAlex Notebook"&gt;&lt;/iframe&gt;</textarea>
+          <button type="button" class="pkp_button" id="copyOjsEmbedBtn"><i class="fa-regular fa-copy"></i> Copy</button>
+        </div>
+      </div>
+
+      <div class="ps-form-actions">
+        <button type="submit" class="pkp_button pkp_button_primary"><%= t('common.save', 'Save') %></button>
+        <a href="/publicStats/total?lang=<%= locale %>" class="ps-back-link"><%= t('common.cancel', 'Back to Dashboard') %></a>
+      </div>
+    </form>
+  </main>
+
+  <script>
+    (function () {
+      var colorPicker = document.getElementById('colorPicker');
+      var colorText = document.getElementById('primaryColor');
+      var colorVariants = document.getElementById('colorVariants');
+      var resetBtn = document.getElementById('resetColorBtn');
+      var defaultColor = <%- JSON.stringify(defaultPrimaryColor) %>;
+
+      function hexToRgb(hex) {
+        hex = hex.replace('#', '');
+        if (hex.length === 3) {
+          hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
+        }
+        return {
+          r: parseInt(hex.substring(0, 2), 16),
+          g: parseInt(hex.substring(2, 4), 16),
+          b: parseInt(hex.substring(4, 6), 16)
+        };
+      }
+
+      function rgbToHex(r, g, b) {
+        return '#' + [r, g, b].map(function (x) {
+          var hex = Math.round(Math.max(0, Math.min(255, x))).toString(16);
+          return hex.length === 1 ? '0' + hex : hex;
+        }).join('');
+      }
+
+      function generateVariants(hex) {
+        if (!/^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})$/.test(hex)) return null;
+        var rgb = hexToRgb(hex);
+        return {
+          light: rgbToHex(rgb.r * 1.12, rgb.g * 1.12, rgb.b * 1.12),
+          primary: hex,
+          dark: rgbToHex(rgb.r * 0.77, rgb.g * 0.77, rgb.b * 0.77),
+          darker: rgbToHex(rgb.r * 0.65, rgb.g * 0.65, rgb.b * 0.65)
+        };
+      }
+
+      function updatePreview(color) {
+        if (!colorVariants) return;
+        var variants = generateVariants(color);
+        if (!variants) return;
+        colorVariants.innerHTML =
+          '<span class="ps-color-swatch" style="background-color: ' + variants.light + ';" title="Light: ' + variants.light + '"></span>' +
+          '<span class="ps-color-swatch primary" style="background-color: ' + variants.primary + ';" title="Primary: ' + variants.primary + '"></span>' +
+          '<span class="ps-color-swatch" style="background-color: ' + variants.dark + ';" title="Dark: ' + variants.dark + '"></span>' +
+          '<span class="ps-color-swatch" style="background-color: ' + variants.darker + ';" title="Darker: ' + variants.darker + '"></span>';
+      }
+
+      if (colorPicker && colorText) {
+        colorPicker.addEventListener('input', function () {
+          colorText.value = this.value;
+          updatePreview(this.value);
+        });
+        colorText.addEventListener('input', function () {
+          if (/^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})$/.test(this.value)) {
+            colorPicker.value = this.value;
+            updatePreview(this.value);
+          }
+        });
+        updatePreview(colorText.value || defaultColor);
+      }
+
+      if (resetBtn) {
+        resetBtn.addEventListener('click', function (e) {
+          e.preventDefault();
+          colorText.value = defaultColor;
+          colorPicker.value = defaultColor;
+          updatePreview(defaultColor);
+        });
+      }
+
+      function updateGroupCheck(groupId) {
+        var subs = document.querySelectorAll('.ps-sub-check[data-group="' + groupId + '"]');
+        var checked = Array.from(subs).filter(function (s) { return s.checked; }).length;
+        var cb = document.querySelector('.ps-group-check[data-group="' + groupId + '"]');
+        if (!cb) return;
+        cb.indeterminate = false;
+        if (checked === 0) cb.checked = false;
+        else if (checked === subs.length) cb.checked = true;
+        else cb.indeterminate = true;
+      }
+
+      document.querySelectorAll('.ps-group-check').forEach(function (cb) {
+        var g = cb.dataset.group;
+        updateGroupCheck(g);
+        cb.addEventListener('click', function () {
+          document.querySelectorAll('.ps-sub-check[data-group="' + g + '"]')
+            .forEach(function (s) { s.checked = cb.checked; });
+        });
+      });
+
+      document.querySelectorAll('.ps-sub-check').forEach(function (sub) {
+        sub.addEventListener('change', function () { updateGroupCheck(sub.dataset.group); });
+      });
+
+      document.querySelectorAll('.ps-toggle-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var grid = document.getElementById('ps-subs-' + btn.dataset.group);
+          var open = btn.getAttribute('aria-expanded') === 'true';
+          grid.style.display = open ? 'none' : 'grid';
+          btn.setAttribute('aria-expanded', String(!open));
+          btn.textContent = open ? '›' : '▾';
+        });
+      });
+
+      var copyBtn = document.getElementById('copyOjsEmbedBtn');
+      var embedCode = document.getElementById('ojsEmbedCode');
+      if (copyBtn && embedCode) {
+        copyBtn.addEventListener('click', function () {
+          embedCode.select();
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(embedCode.value).catch(function () {
+              document.execCommand('copy');
+            });
+          } else {
+            document.execCommand('copy');
+          }
+          var orig = copyBtn.innerHTML;
+          copyBtn.innerHTML = '<i class="fa-solid fa-check"></i> Copied';
+          setTimeout(function () { copyBtn.innerHTML = orig; }, 1600);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
